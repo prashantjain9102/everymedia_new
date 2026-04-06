@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Everymedia Technologies — We Shape Perception</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+
+/* ════════════════════════════════ RESET */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+/* ════════════════════════════════ TOKENS */
+:root{
+  --white:#FFFFFF;
+  --off:#F7F5F1;
+  --stone:#EDEBE6;
+  --rule:#E0DDD7;
+  --muted:#9A9792;
+  --mid:#5C5A56;
+  --ink:#1C1B18;
+  --serif:'Georgia','Palatino Linotype',serif;
+  --sans:'Outfit',system-ui,sans-serif;
+  --ease:cubic-bezier(.22,.68,0,1.2);
+  --glass-bg: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.15), inset 0 2px 4px rgba(255, 255, 255, 0.7);
+  --glass-blur: blur(32px) saturate(200%);
+  --glass-dark-bg: rgba(20, 20, 16, 0.65);
+  --glass-dark-border: rgba(255, 255, 255, 0.2);
+  --glass-dark-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.1);
+}
+
+body{font-family:var(--sans);background:var(--white);color:var(--ink);overflow-x:hidden;cursor:none;padding-bottom:120px;}
+@media(max-width:768px){body{cursor:auto;}#cDot,#cRing{display:none;}}
+
+/* ════════════════════════════════ CURSOR & PRELOADER */
+#cDot{position:fixed;pointer-events:none;z-index:9999;width:7px;height:7px;background:var(--ink);border-radius:50%;transform:translate(-50%,-50%);}
+#cRing{position:fixed;pointer-events:none;z-index:9998;width:32px;height:32px;border:1.5px solid rgba(28,27,24,.26);border-radius:50%;transform:translate(-50%,-50%);transition:width .35s var(--ease),height .35s var(--ease),border-color .28s;}
+
+/* Noise Overlay */
+.noise-overlay {
+  position:fixed;inset:0;pointer-events:none;z-index:800;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity:0.05;
+  mask-image: radial-gradient(ellipse at center, transparent 30%, black 100%);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 30%, black 100%);
+}
+
+/* Preloader Sequence */
+body.preloading { overflow: hidden; }
+#preloader {
+  position:fixed;inset:0;z-index:9999;
+  background:#090A0C;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .6s ease;
+}
+#preloader .txt-logo {
+  font-family: 'iBrand', var(--sans);
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 300;
+  color: #fff;
+  letter-spacing: -0.5px;
+  opacity: 0; 
+  animation: logoFadeSubtle 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes logoFadeSubtle {
+  0% { opacity:0; transform: translateY(12px); filter: blur(6px); }
+  25% { opacity:1; transform: translateY(0); filter: blur(0); }
+  75% { opacity:1; transform: translateY(0); filter: blur(0); }
+  100% { opacity:0; transform: translateY(-12px); filter: blur(6px); }
+}
+body.preloading .hero > *:not(.search-wrap) { opacity: 0; pointer-events: none; }
+body.preloading #mainNav { opacity: 0; transform: translate(-50%, -20px); transition: opacity .5s, transform .5s; }
+
+/* ════════════════════════════════ NAV — Floating Liquid Glass Pill */
+nav{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%);
+  z-index:900;width:calc(100% - 48px);max-width:1100px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px 0 24px;height:60px;
+  background:rgba(255,255,255,0.52);
+  backdrop-filter:blur(40px) saturate(200%);
+  -webkit-backdrop-filter:blur(40px) saturate(200%);
+  border:1px solid rgba(255,255,255,0.55);
+  border-radius:100px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06), inset 0 1.5px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.03);
+  transition:background .3s, box-shadow .3s;
+}
+.nav-logo{
+  position:absolute;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;text-decoration:none;
+}
+.txt-logo {
+  font-family: 'iBrand', var(--sans);
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+.nav-left{display:flex;align-items:center;gap:20px;}
+.hamburger{display:flex;flex-direction:column;gap:5px;cursor:pointer;}
+.hamburger span{display:block;width:20px;height:1.5px;background:var(--ink);border-radius:2px;}
+.nav-lbl{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--mid);}
+.nav-right{display:flex;align-items:center;gap:20px;}
+.nav-a{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);text-decoration:none;transition:opacity .2s;opacity:0.7;}
+.nav-a:hover{opacity:1;}
+.nav-contact{
+  font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:#fff;text-decoration:none;padding:9px 22px;border-radius:100px;
+  background:var(--ink);
+  border:none;
+  box-shadow:0 4px 14px rgba(0,0,0,0.22),inset 0 1px 0 rgba(255,255,255,0.12);
+  transition:background .22s,transform .18s,box-shadow .22s, color .22s;
+}
+.nav-contact:hover{background:rgba(28,27,24,.78);box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(-1px);}
+
+/* Nav Dark Theme Overrides */
+nav.nav-dark{
+  background:rgba(20,20,16,0.52);
+  border:1px solid rgba(255,255,255,0.15);
+  box-shadow:0 8px 32px rgba(0,0,0,0.25), 0 2px 8px rgba(0,0,0,0.15), inset 0 1.5px 0 rgba(255,255,255,0.1), inset 0 -1px 0 rgba(0,0,0,0.1);
+}
+nav.nav-dark:hover{
+  background:rgba(20,20,16,0.65);
+}
+nav.nav-dark .hamburger span{background:#fff;}
+nav.nav-dark .nav-lbl{color:rgba(255,255,255,0.6);}
+nav.nav-dark .nav-a{color:#fff;}
+nav.nav-dark .nav-contact{
+  background:#fff;color:var(--ink);
+  box-shadow:0 4px 14px rgba(255,255,255,0.15),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+nav.nav-dark .nav-contact:hover{
+  background:rgba(255,255,255,0.85);box-shadow:0 8px 24px rgba(255,255,255,.2);
+}
+nav.nav-dark .txt-logo { color: #fff; }
+nav .nav-a, nav .hamburger span { transition: color 0.3s, background 0.3s, opacity 0.2s; }
+
+/* ════════════════════════════════════════════════════════════════════
+   HERO — SPRINGS 3-ROW DIAGONAL CAROUSEL
+
+   Structure:
+   .hero                   — full viewport, dark bg, overflow hidden
+     .carousel-stage       — rotated ~-12deg, much larger than viewport
+       .row.row-1          — scrolls RIGHT  (animation: scrollRight)
+       .row.row-2          — scrolls LEFT   (animation: scrollLeft)
+       .row.row-3          — scrolls RIGHT  (animation: scrollRight)
+         .card × N         — individual image cards, slightly tilted
+   .hero-overlay           — dark gradient wash over the carousel
+   .hero-text-left         — bottom-left copy
+   .hero-text-right        — bottom-right big headline
+═══════════════════════════════════════════════════════════════════════ */
+
+.hero{
+  position:relative;
+  width:100%;height:100vh;
+  overflow:hidden;
+  background:#090A0C; /* Dark base */
+}
+/* Side Lighting Effect */
+.hero::before{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:50%;
+  background:radial-gradient(ellipse at 100% 50%, rgba(55,80,250,0.15) 0%, rgba(255,100,50,0.08) 40%, transparent 80%);
+  pointer-events:none;z-index:2;
+}
+
+/* ── CAROUSEL STAGE ──
+   This container is rotated so all 3 rows appear diagonal.
+   It must be oversized so the rotated edges don't show background.
+   Springs uses roughly −12° rotation.
+*/
+.carousel-stage{
+  position:absolute;
+  /* Center it, then let rotation + scale fill the screen */
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) rotate(-12deg);
+  /* Wide + tall enough to fill viewport even when rotated */
+  width:160%;
+  /* 3 rows × card height + gaps */
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  /* Shift up slightly so rows are centered in viewport */
+  margin-top:-20px;
+}
+
+/* ── INDIVIDUAL ROW ── */
+.row{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  width:max-content; /* natural width of all cards */
+  will-change:transform;
+}
+
+/* Row 1 & 3: scroll RIGHT (positive translateX direction) */
+/* We animate from -50% → 0%, which moves cards rightward */
+.row-1{ animation: scrollRight 28s linear infinite; }
+.row-3{ animation: scrollRight 32s linear infinite; }
+
+/* Row 2: scroll LEFT (negative translateX direction) */
+/* We animate from 0% → -50% */
+.row-2{ animation: scrollLeft 30s linear infinite; }
+
+@keyframes scrollRight{
+  0%  { transform: translateX(-50%); }
+  100%{ transform: translateX(0%);   }
+}
+@keyframes scrollLeft{
+  0%  { transform: translateX(0%);   }
+  100%{ transform: translateX(-50%); }
+}
+
+/* ── CARD ── */
+.card{
+  flex-shrink:0;
+  border-radius:12px;
+  overflow:hidden;
+  position:relative;
+  /* 3:4 portrait cards */
+  width:240px;
+  height:320px;
+  box-shadow:
+    0 32px 80px rgba(0,0,0,0.5),
+    0 8px 24px rgba(0,0,0,0.35),
+    0 2px 8px rgba(0,0,0,0.25),
+    inset 0 0 0 1px rgba(255,255,255,0.07);
+  /* Each card has a slight individual tilt baked in via nth-child */
+  transition:box-shadow .3s;
+}
+
+/* Subtle individual tilt per card — Springs effect */
+.card:nth-child(3n+1){ transform:rotate(-1.5deg); }
+.card:nth-child(3n+2){ transform:rotate(0.5deg);  }
+.card:nth-child(3n+3){ transform:rotate(2deg);    }
+
+.card img{
+  width:100%;height:100%;
+  object-fit:cover;object-position:top center;
+  display:block;
+  filter:brightness(0.85) saturate(0.8);
+  transition:filter .4s, transform .5s cubic-bezier(.22,.68,0,1.2);
+}
+.card:hover img{
+  filter:brightness(1.05) saturate(1.1);
+  transform:scale(1.05); /* Slight internal parallax */
+}
+
+/* Glass sheen on each card */
+.card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(150deg,rgba(255,255,255,.18) 0%,transparent 55%);
+  border-radius:8px;pointer-events:none;z-index:1;
+}
+
+/* Bottom gradient on each card */
+.card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(0deg,rgba(20,18,15,.65) 0%,rgba(20,18,15,.06) 42%,transparent 62%);
+  border-radius:8px;pointer-events:none;z-index:1;
+}
+
+/* Card label */
+.card-lbl{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:28px 14px 13px;z-index:2;
+}
+.cl-tag{font-family:var(--sans);font-size:7px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:2px;}
+.cl-name{font-family:var(--serif);font-size:14px;font-style:italic;color:rgba(255,255,255,.9);line-height:1.1;}
+
+/* ── OVERLAY ── */
+.hero-overlay{
+  position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:
+    linear-gradient(180deg, #090A0C 0%, rgba(9,10,12,.5) 15%, transparent 35%, transparent 60%, rgba(9,10,12,.7) 85%, #090A0C 100%),
+    linear-gradient(90deg, #090A0C 0%, rgba(9,10,12,.5) 15%, transparent 30%, transparent 70%, rgba(9,10,12,.4) 90%, #090A0C 100%);
+}
+
+/* ── HERO BOTTOM-LEFT ── */
+.hero-bl{
+  position:absolute;bottom:80px;left:52px;z-index:10;
+  opacity:0;animation:fadeUp .85s .3s ease forwards;
+}
+.scroll-circle{
+  width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.3);
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(255,255,255,.5);font-size:14px;
+  cursor:pointer;margin-bottom:22px;
+  transition:border-color .25s,color .25s;
+}
+.scroll-circle:hover{border-color:rgba(255,255,255,.8);color:#fff;}
+.hero-eyebrow{
+  font-family:var(--sans);font-size:9px;font-weight:600;
+  letter-spacing:3px;text-transform:uppercase;
+  color:rgba(255,255,255,.45);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.hero-eyebrow::before{content:'';width:18px;height:1px;background:rgba(255,255,255,.3);}
+.hero-desc{
+  font-family:var(--serif);font-size:15px;font-style:italic;
+  color:rgba(255,255,255,.7);line-height:1.72;max-width:340px;
+}
+
+/* ── HERO BOTTOM-RIGHT headline ── */
+.hero-br{
+  /* Moved up to fix overlap with bottom AI bar */
+  position:absolute;bottom:100px;right:52px;z-index:10;text-align:right;
+  opacity:0;animation:fadeUp .85s .1s ease forwards;
+}
+.hero-br h1{
+  font-family:var(--serif);
+  font-size:clamp(68px,7.5vw,100px);
+  font-style:italic;font-weight:normal;
+  line-height:.95;letter-spacing:-1.5px;color:#fff;
+  text-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.hero-br h1 span{display:block;}
+
+/* Hero glass CTA buttons */
+.hero-actions{
+  position:absolute;left:52px;top:50%;transform:translateY(-50%);
+  z-index:10;display:flex;flex-direction:column;gap:11px;
+  opacity:0;animation:fadeUp .85s .5s ease forwards;
+}
+.hbtn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--sans);font-size:10px;font-weight:500;
+  letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;
+  padding:11px 24px;border-radius:100px;white-space:nowrap;
+  transition:transform .22s var(--ease),box-shadow .22s,background .22s,color .22s;
+}
+.hbtn-glass{
+  color:rgba(255,255,255,.92);
+  background:rgba(255,255,255,.15);
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  border:1px solid rgba(255,255,255,.3);
+  box-shadow:0 8px 32px rgba(0,0,0,.25),inset 0 1px 2px rgba(255,255,255,.3);
+}
+.hbtn-glass:hover{transform:translateY(-2px);background:rgba(255,255,255,.24);box-shadow:0 12px 40px rgba(0,0,0,.35);}
+.hbtn-solid{
+  color:rgba(255,255,255,.95);
+  background:var(--glass-dark-bg);
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-dark-border);
+  box-shadow:var(--glass-dark-shadow);
+}
+.hbtn-solid:hover{transform:translateY(-2px);background:rgba(20,20,16,.85);box-shadow:0 12px 40px rgba(0,0,0,.45);}
+
+/* ════════════════════════════════ AI SEARCH — Liquid Glass Pill */
+.search-wrap{
+  position:fixed; bottom:32px; left:50%;
+  transform:translateX(-50%);
+  z-index:1000; width:calc(100% - 48px); max-width:640px;
+  padding:0; margin:0;
+  transition: bottom 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity .5s ease;
+}
+body.preloading .search-wrap {
+  bottom: 50%;
+  transform: translate(-50%, 50%) scale(1.1);
+  opacity: 0;
+}
+body.step2 .search-wrap {
+  bottom: 32px;
+  transform: translate(-50%, 0) scale(1);
+  opacity: 1;
+}
+
+/* Floating Blobs Behind Glass */
+.search-bg-blobs {
+  position: absolute; inset: -20px; z-index: -1; 
+  filter: blur(40px); opacity: 0; transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.search-wrap:focus-within .search-bg-blobs, 
+.search-wrap.has-content .search-bg-blobs { opacity: 0.6; }
+.blob-1 { position: absolute; top: 10%; left: 20%; width: 100px; height: 100px; background: #FF007F; border-radius: 50%; animation: blobFloat 8s infinite alternate; }
+.blob-2 { position: absolute; bottom: 10%; right: 20%; width: 120px; height: 120px; background: #00FFFF; border-radius: 50%; animation: blobFloat 12s infinite alternate-reverse; }
+@keyframes blobFloat {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(20px, -20px) scale(1.2); }
+}
+
+.search-inner{
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.1), inset 0 2px 5px rgba(255,255,255,0.8);
+  border-radius: 32px; padding: 6px;
+  display: flex; flex-direction: column; overflow: hidden;
+  transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.search-wrap:focus-within .search-inner,
+.search-wrap.has-content .search-inner {
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.15), inset 0 2px 10px rgba(255,255,255,0.9);
+}
+
+.s-header {
+  display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 18px;
+}
+.siri-blob {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF007F, #7F00FF, #00FFFF, #00FF7F);
+  background-size: 300% 300%;
+  animation: siriGlow 2.5s ease infinite;
+  box-shadow: 0 0 15px rgba(127, 0, 255, 0.4);
+}
+@keyframes siriGlow {
+  0% { background-position: 0% 50%; transform: scale(0.95); opacity: 0.8; }
+  50% { background-position: 100% 50%; transform: scale(1.05); opacity: 1; }
+  100% { background-position: 0% 50%; transform: scale(0.95); opacity: 0.8; }
+}
+
+.s-bar-container {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+}
+.s-inp {
+  flex: 1; font-size: 16px; height: 44px; padding: 0;
+  font-family: var(--sans); font-weight: 400; color: var(--ink);
+  background: none; border: none; outline: none; caret-color: #7F00FF;
+}
+.s-inp::placeholder { color: rgba(28,27,24,0.35); font-style: italic; font-family: var(--serif); }
+
+.s-btn {
+  width: 44px; height: 44px; background: var(--ink); color: #fff;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); border: none; cursor: pointer; font-size: 20px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.s-btn:hover { transform: scale(1.1) rotate(-10deg); background: #000; }
+
+.s-close {
+  width: 28px; height: 28px; border-radius: 50%; display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.06); border: none; cursor: pointer; color: var(--ink); font-size: 14px;
+  transition: all 0.3s ease; opacity: 0; transform: scale(0.8);
+}
+.search-wrap.has-content .s-close { display: flex; opacity: 1; transform: scale(1); }
+.s-close:hover { background: rgba(0,0,0,0.12); transform: scale(1.1); }
+
+/* Chat History / AI Box area */
+.ai-box {
+  max-height: 0; opacity: 0; overflow: hidden;
+  transition: max-height 0.6s ease, opacity 0.4s ease, padding 0.4s ease;
+  padding: 0 18px;
+}
+.search-wrap.has-content .ai-box {
+  max-height: 480px; opacity: 1; padding: 12px 18px 24px;
+}
+
+.ai-divider {
+  height: 1px; background: rgba(0,0,0,0.06); margin: 4px 0 16px;
+}
+
+.ai-scroll-area {
+  max-height: 380px; overflow-y: auto; padding-right: 8px;
+  scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.1) transparent;
+}
+.ai-scroll-area::-webkit-scrollbar { width: 4px; }
+.ai-scroll-area::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+
+.chat-bubble {
+  margin-bottom: 20px; animation: chatIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes chatIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.user-query {
+  font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--muted);
+  margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px;
+}
+.ai-response {
+  font-family: var(--serif); font-size: 18px; line-height: 1.6; color: var(--ink);
+  font-style: italic;
+}
+
+/* Visual Showcase / Context Chip */
+.ai-visual-showcase {
+  margin-top: 16px; display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px;
+}
+.showcase-card {
+  flex-shrink: 0; width: 180px; border-radius: 16px; background: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.8); overflow: hidden; cursor: pointer;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+.showcase-card:hover { transform: translateY(-4px); border-color: #7F00FF; }
+.showcase-img { width: 100%; height: 80px; object-fit: cover; }
+.showcase-txt { padding: 10px; }
+.showcase-title { font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.showcase-link { font-family: var(--sans); font-size: 9px; font-weight: 600; color: #7F00FF; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.ai-typing-indicator {
+  display: flex; gap: 4px; padding: 10px 0;
+}
+.dot { width: 6px; height: 6px; background: rgba(0,0,0,0.2); border-radius: 50%; animation: dotPulse 1.4s infinite; }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dotPulse { 0%, 100% { transform: scale(1); opacity: 0.4; } 50% { transform: scale(1.3); opacity: 1; } }
+
+/* AI Bar Dark Theme Overrides */
+.search-wrap.search-dark .search-inner{
+  background: rgba(20,20,16,0.65);
+  border: 1px solid rgba(255,255,255,0.15);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35), inset 0 1.5px 0 rgba(255,255,255,0.1);
+}
+.search-wrap.search-dark .s-inp { color: #fff; }
+.search-wrap.search-dark .s-inp::placeholder { color: rgba(255,255,255,0.35); }
+.search-wrap.search-dark .s-btn { background: #fff; color: var(--ink); }
+.search-wrap.search-dark .s-close { background: rgba(255,255,255,0.12); color: #fff; }
+.search-wrap.search-dark .s-close:hover { background: rgba(255,255,255,0.2); }
+.search-wrap.search-dark .ai-response { color: #fff; }
+.search-wrap.search-dark .ai-divider { background: rgba(255,255,255,0.1); }
+.search-wrap.search-dark .showcase-card { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
+.search-wrap.search-dark .showcase-title { color: #fff; }
+.search-wrap.search-dark .dot { background: rgba(255,255,255,0.3); }
+.bl{display:inline-block;width:1.5px;height:16px;background:var(--ink);margin-left:2px;vertical-align:middle;animation:blk 1s infinite;}
+@keyframes blk{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ════════════════════════════════ STATS */
+.stats{background:var(--ink);overflow:hidden;height:40px;display:flex;align-items:center;}
+.s-track{display:flex;white-space:nowrap;animation:ticker 28s linear infinite;}
+.si{font-family:var(--sans);font-size:10px;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.44);padding:0 38px;display:flex;align-items:center;gap:12px;}
+.si .sep{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.22);}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ════════════════════════════════ SHARED SECTION */
+.sec-eye{font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:3.5px;text-transform:uppercase;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.sec-eye::before{content:'';width:20px;height:1px;background:var(--muted);}
+.sec-title{font-family:var(--serif);font-size:clamp(36px,4.5vw,62px);font-style:italic;font-weight:normal;line-height:.94;color:var(--ink);letter-spacing:-.3px;}
+.sec-title em{font-style:normal;font-family:var(--sans);font-weight:200;font-size:.86em;letter-spacing:-1px;}
+.sec-hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;}
+.va{font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:2px;transition:border-color .2s;white-space:nowrap;align-self:flex-end;}
+.va:hover{border-color:var(--ink);}
+
+/* ════════════════════════════════ SERVICES */
+.svc-sec{padding:120px 52px;background:var(--white);}
+.svc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:40px;margin-top:60px;}
+.svc-card{
+  background:var(--off); display:flex; flex-direction:column; cursor:pointer; 
+  transition:all .45s cubic-bezier(.25,.46,.45,.94); overflow:hidden; 
+  padding:52px 48px; border-radius: 20px; border: 1px solid transparent;
+  position: relative;
+}
+.svc-card:hover{background:var(--white); transform: translateY(-8px); border-color: var(--rule); box-shadow: 0 30px 60px rgba(0,0,0,0.04);}
+.svc-n{font-family:var(--serif);font-size:72px;font-style:italic;color:rgba(28,27,24,.05);line-height:1;margin-bottom:24px;transition:color .32s;}
+.svc-card:hover .svc-n{color:rgba(28,27,24,.12);}
+.svc-name{font-family:var(--serif);font-size:32px;font-style:italic;color:var(--ink);margin-bottom:18px;}
+.svc-body{padding:0;}
+.svc-list{list-style:none;display:flex;flex-wrap:wrap;gap:12px; margin-bottom: 24px;}
+.svc-list li{
+  font-family:var(--sans);font-size:12px;font-weight:500; letter-spacing: 0.5px; 
+  color:rgba(28,27,24,.4); padding:6px 14px; border: 1px solid var(--rule); 
+  border-radius: 100px; transition: all .22s;
+}
+.svc-card:hover .svc-list li{color:var(--ink); border-color: var(--ink);}
+.svc-arr{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink);margin-top:auto;background:rgba(255,255,255,0.8);border:1px solid var(--rule);transition:all .3s;}
+.svc-card:hover .svc-arr{background:var(--ink); color:#fff; border-color: var(--ink); transform: rotate(-45deg);}
+
+/* ════════════════════════════════ WORK */
+.work-sec{padding:100px 52px;background:var(--white);}
+.proj-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:2px;margin-bottom:2px;}
+.pj{position:relative;overflow:hidden;cursor:pointer;background:var(--stone);}
+.pj::before{content:'';display:block;padding-top:70%;}
+.pj:first-child::before{padding-top:86%;}
+.pj-bg{position:absolute;inset:0;background-size:cover;background-position:center top;transition:transform .8s cubic-bezier(.25,.46,.45,.94);filter:brightness(.95) saturate(.72);}
+.pj:hover .pj-bg{transform:scale(1.055);filter:brightness(.86) saturate(.65);}
+.pj-ov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(9,10,12,0.95) 100%);}
+.pj-cnt{position:absolute;bottom:0;left:0;right:0;padding:26px;transform:translateY(10px);transition:transform .36s ease;}
+.pj:hover .pj-cnt{transform:translateY(0);}
+.pj-tag{font-family:var(--sans);font-size:8px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:5px;}
+.pj-name{font-family:var(--serif);font-size:24px;font-style:italic;color:#fff;line-height:1.05;}
+.pj:first-child .pj-name{font-size:24px;}
+.pj-desc{font-family:var(--sans);font-size:12px;font-weight:300;color:rgba(255,255,255,0.65);margin-top:5px;line-height:1.78;max-width:370px;opacity:0;transition:opacity .3s .04s;}
+.pj:hover .pj-desc{opacity:1;}
+.pj-arr{position:absolute;top:18px;right:18px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:11px;opacity:0;transition:opacity .22s;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);box-shadow:0 2px 8px rgba(0,0,0,.25);}
+.pj:hover .pj-arr{opacity:1;}
+.mini-row{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;}
+.mn{position:relative;overflow:hidden;cursor:pointer;aspect-ratio:4/3;background:var(--stone);}
+.mn .pj-bg{filter:brightness(.93) saturate(.68);}
+.mn:hover .pj-bg{transform:scale(1.08);filter:brightness(.82) saturate(.62);}
+.mn .pj-cnt{padding:12px;}
+.mn .pj-name{font-size:24px;}
+.mn .pj-desc{font-size:11px;margin-top:2px;}
+
+/* ════════════════════════════════ BRAND VIDEO */
+.video-sec{padding:100px 52px;background:var(--ink);position:relative;overflow:hidden;}
+.video-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(30,50,35,.6) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 20% 80%,rgba(20,40,28,.4) 0%,transparent 60%);}
+.video-inner{position:relative;z-index:1;}
+.video-eye{font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.video-eye::before{content:'';width:20px;height:1px;background:rgba(255,255,255,.3);}
+.video-title{font-family:var(--serif);font-size:clamp(36px,4.5vw,62px);font-style:italic;color:#fff;line-height:.94;margin-bottom:48px;}
+.video-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0a1008;box-shadow:0 40px 100px rgba(0,0,0,.55),0 12px 36px rgba(0,0,0,.38);margin-bottom:20px;}
+.vp-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#12201a 0%,#0a1510 100%);cursor:pointer;transition:background .3s;}
+.vp-placeholder:hover{background:linear-gradient(160deg,#1a2e22 0%,#0e1c14 100%);}
+.play-btn{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.15);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;transition:transform .25s var(--ease),box-shadow .25s,background .25s;margin-bottom:20px;}
+.vp-placeholder:hover .play-btn{transform:scale(1.12);background:rgba(255,255,255,.24);box-shadow:0 12px 40px rgba(0,0,0,.45);}
+.play-icon{width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent;border-left:24px solid rgba(255,255,255,.9);margin-left:5px;}
+.vp-label{font-family:var(--serif);font-size:22px;font-style:italic;color:rgba(255,255,255,.75);margin-bottom:6px;}
+.vp-sub{font-family:var(--sans);font-size:10px;font-weight:400;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.38);}
+.video-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.vthumb{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;aspect-ratio:16/9;background:#0a1008;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .25s var(--ease),box-shadow .25s;}
+.vthumb:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,0,0,.45);}
+.vthumb img{width:100%;height:100%;object-fit:cover;filter:brightness(.7) saturate(.7);transition:filter .3s;}
+.vthumb:hover img{filter:brightness(.55) saturate(.6);}
+.vthumb-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.vthumb-pb{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3);box-shadow:0 4px 16px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;transition:transform .22s var(--ease),background .22s;}
+.vthumb:hover .vthumb-pb{transform:scale(1.15);background:rgba(255,255,255,.32);}
+.vthumb-pi{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:12px solid rgba(255,255,255,.9);margin-left:3px;}
+.vthumb-lbl{position:absolute;bottom:0;left:0;right:0;padding:20px 12px 10px;background:linear-gradient(0deg,rgba(10,16,12,.88) 0%,transparent 100%);}
+.vthumb-name{font-family:var(--serif);font-size:13px;font-style:italic;color:rgba(255,255,255,.85);}
+.vthumb-tag{font-family:var(--sans);font-size:7px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.42);margin-bottom:3px;}
+
+/* ════════════════════════════════ MARQUEE */
+.mq{padding:44px 0;overflow:hidden;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.mq-track{display:flex;animation:mq 24s linear infinite;}
+.mq-it{padding:0 44px;font-family:var(--serif);font-size:24px;font-style:italic;color:rgba(28,27,24,.14);white-space:nowrap;flex-shrink:0;cursor:default;transition:color .2s;}
+.mq-it:hover{color:var(--ink);}
+@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ════════════════════════════════ CLIENTS */
+.clients-sec{padding:80px 52px;background:var(--off);}
+.clients-wrap{overflow:hidden;margin-top:40px;position:relative;}
+.clients-wrap::before,.clients-wrap::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none;}
+.clients-wrap::before{left:0;background:linear-gradient(to right,var(--off),transparent);}
+.clients-wrap::after{right:0;background:linear-gradient(to left,var(--off),transparent);}
+.clients-track{display:flex;gap:0;animation:clientScroll 35s linear infinite;}
+.cl-logo{flex-shrink:0;width:130px;height:72px;display:flex;align-items:center;justify-content:center;padding:12px 16px;margin:0 8px;border-radius:10px;background:rgba(255,255,255,.65);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.04),inset 0 1px 0 rgba(255,255,255,.88);transition:box-shadow .25s,transform .22s;}
+.cl-logo:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08);}
+.cl-logo img{max-width:100%;max-height:100%;object-fit:contain;filter:grayscale(1) opacity(.6);transition:filter .3s;}
+.cl-logo:hover img{filter:grayscale(0) opacity(1);}
+@keyframes clientScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ════════════════════════════════ ABOUT */
+.about-sec{padding:140px 52px;display:grid;grid-template-columns:1fr 1fr;gap:96px;align-items:center;}
+.av{height:600px;border-radius:24px;overflow:hidden;box-shadow: 0 40px 100px rgba(0,0,0,0.08);}
+.av img{width:100%;height:100%;object-fit:cover;transition: transform 1s ease;}
+.av:hover img{transform: scale(1.05);}
+.a-body{font-family:var(--sans);font-size:14px;font-weight:300;color:var(--mid);line-height:1.95;margin-top:16px;margin-bottom:28px;}
+.btn-o{display:inline-flex;align-items:center;gap:9px;font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--ink);text-decoration:none;padding:11px 24px;border-radius:100px;background:rgba(255,255,255,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(28,27,24,.2);box-shadow:0 2px 12px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.9);transition:background .25s,color .25s,transform .2s,box-shadow .25s;}
+.btn-o:hover{background:rgba(28,27,24,.9);color:#fff;box-shadow:0 6px 22px rgba(0,0,0,.2);transform:translateY(-1px);}
+.mini-stats{display:flex;gap:34px;margin-top:38px;padding-top:30px;border-top:1px solid var(--rule);}
+.ms-n{font-family:var(--serif);font-size:40px;font-style:italic;color:var(--ink);line-height:1;}
+.ms-n span{font-family:var(--sans);font-size:24px;font-weight:200;}
+.ms-l{font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:5px;}
+
+/* ════════════════════════════════ PROCESS */
+.proc-sec{padding:100px 52px;background:var(--off);}
+.proc-steps{display:grid;grid-template-columns:repeat(3,1fr);margin-top:48px;position:relative;}
+.proc-steps::before{content:'';position:absolute;top:28px;left:28px;right:28px;height:1px;background:var(--rule);}
+.proc{padding:0 28px;position:relative;z-index:1;}
+.proc-num{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:17px;font-style:italic;color:var(--ink);margin-bottom:24px;background:rgba(255,255,255,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--rule);box-shadow:0 2px 12px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.95);transition:background .32s,color .32s,border-color .32s;}
+.proc:hover .proc-num{background:rgba(28,27,24,.88);color:#fff;border-color:transparent;}
+.proc-name{font-family:var(--serif);font-size:21px;font-style:italic;color:var(--ink);margin-bottom:11px;}
+.proc-desc{font-family:var(--sans);font-size:12px;font-weight:300;color:var(--mid);line-height:1.82;}
+
+/* ════════════════════════════════ CTA */
+.cta{padding:120px 52px;text-align:center;background:var(--white);}
+.cta-t{font-family:var(--serif);font-size:clamp(48px,6.5vw,86px);font-style:italic;font-weight:normal;line-height:.92;color:var(--ink);margin-bottom:24px;letter-spacing:-.5px;}
+.cta-t span{display:block;}
+.cta-sub{font-family:var(--sans);font-size:13px;font-weight:300;color:var(--mid);max-width:380px;margin:0 auto 36px;line-height:1.87;}
+.btn-s{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:16px 38px;border-radius:100px;color:rgba(255,255,255,.95);background:var(--glass-dark-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-dark-border);box-shadow:var(--glass-dark-shadow);transition:transform .22s,box-shadow .22s;}
+.btn-s:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(0,0,0,.45); background: rgba(20,20,16,.85);}
+
+/* ════════════════════════════════ BIG MINIMAL FOOTER */
+footer{background:var(--ink);padding:100px 52px 40px;}
+.ft-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:80px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:100px;}
+.ft-left{max-width:500px;}
+.ft-title{font-family:var(--serif);font-size:clamp(44px,6vw,82px);font-style:italic;color:#fff;line-height:.95;margin-bottom:28px;}
+.ft-contact{display:inline-block;font-family:var(--sans);font-size:16px;font-weight:400;color:rgba(255,255,255,.6);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:4px;transition:color .2s,border-color .2s;}
+.ft-contact:hover{color:#fff;border-color:#fff;}
+.ft-links{display:flex;gap:80px;}
+.fc-t{font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:24px;}
+.fc-l{list-style:none;display:flex;flex-direction:column;gap:16px;}
+.fc-l a{font-family:var(--sans);font-size:14px;font-weight:400;color:rgba(255,255,255,.6);text-decoration:none;transition:color .2s;}
+.fc-l a:hover{color:#fff;}
+.fb{display:flex;justify-content:space-between;align-items:flex-end;}
+.fb-brand .txt-logo { font-size: 32px; color: #fff; }
+.fb-c{font-family:var(--sans);font-size:11px;font-weight:400;color:rgba(255,255,255,.3);margin-top:16px;}
+.fb-s{display:flex;gap:20px;}
+.fb-s a{font-family:var(--sans);font-size:12px;font-weight:500;color:rgba(255,255,255,.5);text-decoration:none;transition:color .2s;}
+.fb-s a:hover{color:#fff;}
+
+
+/* ════════════════════════════════ UTILS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.fiu{opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s ease;}
+.fiu.vis{opacity:1;transform:translateY(0);}
+
+.bg-e-svg {
+  position:fixed; top:50%; left:50%; z-index:0; pointer-events:none;
+  transform:translate(-50%, -50%);
+  width:160vw; height:160vh;
+  opacity:0.04; transition: transform 0.1s linear;
+  will-change: transform;
+}
+.bg-e-svg text { fill: var(--ink); }
+
+/* ════════════════════════════════ MOBILE MENU — iOS Style */
+.mob-menu{
+  display:none;position:fixed;inset:0;z-index:1000;
+  background:rgba(248,248,250,0.85);
+  backdrop-filter:blur(48px) saturate(200%);
+  -webkit-backdrop-filter:blur(48px) saturate(200%);
+  flex-direction:column;justify-content:space-between;align-items:stretch;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s ease, transform .3s ease;
+  transform:translateY(12px);
+  padding:0;
+}
+.mob-menu.open{opacity:1;pointer-events:all;transform:translateY(0);}
+
+/* iOS-style header strip */
+.mob-menu-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 28px 0;
+}
+.mob-logo-wrap .txt-logo{ font-size: 24px; color: var(--ink); }
+.mob-close{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(0,0,0,0.06);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(28,27,24,0.7);font-size:18px;line-height:1;
+  transition:background .2s,color .2s;
+}
+.mob-close:hover{background:rgba(0,0,0,0.12);color:var(--ink);}
+
+/* Main nav links */
+.mob-menu-links{
+  display:flex;flex-direction:column;
+  padding:36px 28px 0;
+  gap:4px;
+  flex:1;
+}
+.mob-menu-links a{
+  font-family:var(--sans);font-size:clamp(28px,7vw,44px);font-weight:600;
+  color:var(--ink);text-decoration:none;line-height:1.2;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 0;
+  border-bottom:1px solid rgba(0,0,0,0.07);
+  transition:opacity .2s;
+}
+.mob-menu-links a:last-child{border-bottom:none;}
+.mob-menu-links a:hover{opacity:0.55;}
+.mob-menu-links a .mob-arr{
+  font-size:20px;opacity:0.25;
+}
+
+/* Bottom action area */
+.mob-footer{
+  padding:28px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.mob-contact{
+  font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:0.5px;
+  text-transform:none;color:#fff;text-decoration:none;
+  padding:18px 28px;border-radius:16px;
+  background:var(--ink);
+  text-align:center;
+  box-shadow:0 4px 18px rgba(0,0,0,.18);
+  transition:background .22s,transform .18s;
+}
+.mob-contact:hover{background:rgba(28,27,24,.8);transform:scale(0.98);}
+.mob-tagline{
+  font-family:var(--serif);font-size:13px;font-style:italic;
+  color:rgba(28,27,24,.4);text-align:center;
+}
+
+/* ════════════════════════════════ RESPONSIVE */
+@media(max-width:1100px){
+  nav{top:14px;width:calc(100% - 32px);padding:0 18px;}
+  .hero-actions{display:none;}
+  section,.about-sec,.svc-sec,.work-sec,.video-sec,.proc-sec,.cta,.clients-sec,.search-wrap{padding-left:28px;padding-right:28px;}
+  .svc-grid{grid-template-columns:repeat(2,1fr);}
+  .about-sec{grid-template-columns:1fr;}
+  .av{height:260px;margin-bottom:24px;}
+  .av-stat{left:0;}
+  .mini-row,.video-thumbs{grid-template-columns:repeat(2,1fr);}
+  .proc-steps{grid-template-columns:1fr;}
+  .proc-steps::before{display:none;}
+  .proc{padding:0 0 32px;}
+  footer{padding:36px 28px 22px;}
+  .ft{flex-direction:column;gap:28px;}
+  .ft-links{flex-wrap:wrap;gap:22px;}
+  .nav-a{display:none;}
+  .nav-right span[style]{display:none;}
+}
+
+@media(max-width:768px){
+  /* Nav */
+  nav{top:12px;height:52px;padding:0 16px;width:calc(100% - 24px);}
+  .nav-logo img{height:26px;}
+  .nav-contact{display:none;}
+  .mob-menu{display:flex;}
+
+  /* Hero */
+  .hero{min-height:100svh;}
+  .hero-bl{
+    bottom:auto;top:80px;left:18px;
+    right:18px;
+  }
+  .hero-bl .scroll-circle{display:none;}
+  .hero-eyebrow{font-size:8px;}
+  .hero-desc{font-size:13px;max-width:100%;}
+  .hero-br{
+    bottom:24px;right:18px;left:18px;text-align:left;
+  }
+  .hero-br h1{font-size:clamp(42px,10vw,64px);letter-spacing:-1px;line-height:.92;}
+  .card{width:140px;height:196px;}
+
+  /* Search */
+  .search-wrap{padding:0 18px 40px;}
+  .search-inner{padding-top:28px;}
+  .s-inp{font-size:15px;}
+  .s-bar{padding:10px 14px;gap:8px;}
+  .ai-badge{font-size:7px;padding:4px 8px;}
+
+  /* Sections */
+  .svc-sec,.work-sec,.video-sec,.proc-sec,.cta,.clients-sec,.about-sec{padding-top:64px;padding-bottom:64px;}
+  .svc-sec,.work-sec,.video-sec,.proc-sec,.cta,.clients-sec{padding-left:18px;padding-right:18px;}
+  .svc-grid{grid-template-columns:1fr 1fr;}
+  .svc-body{padding:18px 16px 22px;}
+  .svc-n{font-size:36px;}
+
+  /* Work */
+  .proj-grid{grid-template-columns:1fr;}
+  .mini-row{grid-template-columns:1fr 1fr;}
+  .sec-hd{flex-direction:column;gap:16px;align-items:flex-start;margin-bottom:28px;}
+
+  /* Video */
+  .video-sec > .video-inner > div:first-child{flex-direction:column;gap:16px;margin-bottom:28px;}
+  .video-thumbs{grid-template-columns:1fr;}
+
+  /* About */
+  .about-sec{grid-template-columns:1fr;padding-left:18px;padding-right:18px;gap:40px;}
+  .av{height:220px;}
+  .av-main{width:65%;height:180px;}
+  .av-acc{width:48%;height:140px;}
+  .av-stat{padding:12px 16px;left:0;bottom:0;}
+  .av-stat-n{font-size:30px;}
+  .mini-stats{flex-wrap:wrap;gap:20px;}
+
+  /* Process */
+  .proc-steps{grid-template-columns:1fr;gap:0;}
+  .proc{padding:24px 0;border-bottom:1px solid var(--rule);}
+  .proc:last-child{border-bottom:none;}
+
+  /* CTA */
+  .cta{padding:70px 18px;}
+  .cta-t{font-size:clamp(36px,9vw,52px);}
+
+  /* Footer */
+  footer{padding:40px 18px 24px;}
+  .ft{flex-direction:column;gap:24px;}
+  .ft-links{flex-direction:column;gap:28px;}
+  .fb{flex-direction:column;gap:12px;text-align:center;}
+
+  /* Marquee */
+  .mq{padding:28px 0;}
+  .mq-it{font-size:18px;padding:0 24px;}
+}
+
+@media(max-width:480px){
+  .svc-grid{grid-template-columns:1fr;}
+  .mini-row{grid-template-columns:1fr;}
+  .video-thumbs{grid-template-columns:1fr;}
+  .hero-br h1{font-size:clamp(36px,11vw,52px);}
+  .card{width:120px;height:168px;}
+  .chips{gap:6px;}
+  .chip{font-size:10px;padding:5px 11px;}
+  .mini-stats{gap:16px;}
+  .ms-n{font-size:32px;}
+}
+</style>
+</head>
+<body class="preloading">
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <span class="txt-logo">everymedia</span>
+</div>
+
+<!-- Wave Canvas -->
+<div class="noise-overlay"></div>
+<div id="cDot"></div>
+<div id="cRing"></div>
+
+<!-- Background Animated 'e' -->
+<svg class="bg-e-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+  <text x="50" y="50" dominant-baseline="central" text-anchor="middle" font-family="'Outfit', sans-serif" font-weight="800" font-size="200" letter-spacing="-10">e</text>
+</svg>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav id="mainNav">
+  <div class="nav-left">
+    <div class="hamburger" id="hamburgerBtn" aria-label="Open menu" style="cursor:pointer;display:flex;flex-direction:column;gap:5px;">
+      <span></span><span></span>
+    </div>
+  </div>
+  <a href="#" class="nav-logo">
+    <span class="txt-logo">everymedia</span>
+  </a>
+  <div class="nav-right">
+    <a href="#work" class="nav-a">Work</a>
+    <a href="#services" class="nav-a">Services</a>
+    <a href="#about" class="nav-a">About</a>
+    <a href="#contact" class="nav-contact">Contact Us</a>
+  </div>
+</nav>
+
+<!-- ═══════════ MOBILE MENU — iOS Style Sheet ═══════════ -->
+<div class="mob-menu" id="mobMenu" role="dialog" aria-modal="true" aria-label="Site navigation">
+
+  <!-- Header -->
+  <div class="mob-menu-header">
+    <div class="mob-logo-wrap">
+      <span class="txt-logo">everymedia</span>
+    </div>
+    <button class="mob-close" id="mobClose" aria-label="Close menu">✕</button>
+  </div>
+
+  <!-- Links -->
+  <nav class="mob-menu-links">
+    <a href="#work" onclick="closeMob()">Work <span class="mob-arr">›</span></a>
+    <a href="#services" onclick="closeMob()">Services <span class="mob-arr">›</span></a>
+    <a href="#about" onclick="closeMob()">About <span class="mob-arr">›</span></a>
+    <a href="#contact" onclick="closeMob()">Contact <span class="mob-arr">›</span></a>
+  </nav>
+
+  <!-- Footer CTA -->
+  <div class="mob-footer">
+    <a href="#contact" class="mob-contact" onclick="closeMob()">Start a Project →</a>
+    <p class="mob-tagline">Mumbai's boldest ad agency · Est. 2010</p>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     HERO — Springs 3-row diagonal carousel
+     Row 1 → RIGHT  |  Row 2 ← LEFT  |  Row 3 → RIGHT
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="hero" data-surface="dark">
+
+  <!-- ── CAROUSEL STAGE (rotated ~-12° to create diagonal) ── -->
+  <div class="carousel-stage">
+
+    <!-- ═══ ROW 1 — scrolls RIGHT ═══ -->
+    <div class="row row-1">
+      <!-- Set A -->
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e422f019a4d7534bbe77_Chhaava.webp" alt="Chhaava">
+        <div class="card-lbl"><div class="cl-tag">Film · 2025</div><div class="cl-name">Chhaava</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e43551ee2a9d7c5f656f_Sidharth-Malhotra-X-Hilton.webp" alt="Sidharth × Hilton">
+        <div class="card-lbl"><div class="cl-tag">Brand</div><div class="cl-name">Sidharth × Hilton</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e3603bfc266081a71e59_munjya.webp" alt="Munjya">
+        <div class="card-lbl"><div class="cl-tag">Film</div><div class="cl-name">Munjya</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e31a307cab665da149ca_ispl.webp" alt="ISPL">
+        <div class="card-lbl"><div class="cl-tag">Sports</div><div class="cl-name">ISPL</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/686cb8abee6d9fb84f05fce8_shikhar-dhawan_thumb_img.webp" alt="Shikhar Dhawan">
+        <div class="card-lbl"><div class="cl-tag">Celebrity</div><div class="cl-name">Shikhar Dhawan</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e23354d5ed6b2ca11ff7_Khyber%20Cement.webp" alt="Khyber Cement">
+        <div class="card-lbl"><div class="cl-tag">Brand</div><div class="cl-name">Khyber Cement</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e1ae82f7e4f11512db3d_Stree%202.webp" alt="Stree 2">
+        <div class="card-lbl"><div class="cl-tag">Film</div><div class="cl-name">Stree 2</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e3efc035d8ad8ca38424_Shikhar%20Dhawan%20Foundation.webp" alt="SDhawan Foundation">
+        <div class="card-lbl"><div class="cl-tag">Foundation</div><div class="cl-name">SDhawan Foundation</div></div>
+      </div>
+      <!-- Set B (duplicate for seamless loop) -->
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e422f019a4d7534bbe77_Chhaava.webp" alt="Chhaava">
+        <div class="card-lbl"><div class="cl-tag">Film · 2025</div><div class="cl-name">Chhaava</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e43551ee2a9d7c5f656f_Sidharth-Malhotra-X-Hilton.webp" alt="Sidharth × Hilton">
+        <div class="card-lbl"><div class="cl-tag">Brand</div><div class="cl-name">Sidharth × Hilton</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e3603bfc266081a71e59_munjya.webp" alt="Munjya">
+        <div class="card-lbl"><div class="cl-tag">Film</div><div class="cl-name">Munjya</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e31a307cab665da149ca_ispl.webp" alt="ISPL">
+        <div class="card-lbl"><div class="cl-tag">Sports</div><div class="cl-name">ISPL</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/686cb8abee6d9fb84f05fce8_shikhar-dhawan_thumb_img.webp" alt="Shikhar Dhawan">
+        <div class="card-lbl"><div class="cl-tag">Celebrity</div><div class="cl-name">Shikhar Dhawan</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e23354d5ed6b2ca11ff7_Khyber%20Cement.webp" alt="Khyber Cement">
+        <div class="card-lbl"><div class="cl-tag">Brand</div><div class="cl-name">Khyber Cement</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e1ae82f7e4f11512db3d_Stree%202.webp" alt="Stree 2">
+        <div class="card-lbl"><div class="cl-tag">Film</div><div class="cl-name">Stree 2</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e3efc035d8ad8ca38424_Shikhar%20Dhawan%20Foundation.webp" alt="SDhawan Foundation">
+        <div class="card-lbl"><div class="cl-tag">Foundation</div><div class="cl-name">SDhawan Foundation</div></div>
+      </div>
+    </div>
+
+    <!-- ═══ ROW 2 — scrolls LEFT ═══ -->
+    <div class="row row-2">
+      <!-- Set A -->
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e1c2bdde1d9ca5707e2c_Bhul%20Chuk%20Maaf.webp" alt="Bhul Chuk Maaf">
+        <div class="card-lbl"><div class="cl-tag">Film</div><div class="cl-name">Bhul Chuk Maaf</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e422f019a4d7534bbe77_Chhaava.webp" alt="Chhaava Campaign">
+        <div class="card-lbl"><div class="cl-tag">Perception Mgmt</div><div class="cl-name">Chhaava Launch</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e408922b3ade488c5325_Madhav-Agasti.webp" alt="Madhav Agasti">
+        <div class="card-lbl"><div class="cl-tag">Talent</div><div class="cl-name">Madhav Agasti</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e49bdeda23efea18fb60_The%20Nargis%20Dutt%20Foundation.webp" alt="Nargis Dutt Foundation">
+        <div class="card-lbl"><div class="cl-tag">Foundation</div><div class="cl-name">Nargis Dutt</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e222218dbe18855eaf72_Nocturnal.webp" alt="Nocturnal">
+        <div class="card-lbl"><div class="cl-tag">Brand</div><div class="cl-name">Nocturnal</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e246e90feb62819f9a79_Hyundai.webp" alt="Hyundai">
+        <div class="card-lbl"><div class="cl-tag">Automotive</div><div class="cl-name">Hyundai</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e1e72efd76b7ece86301_Da%20One%20Sports.webp" alt="Da One Sports">
+        <div class="card-lbl"><div class="cl-tag">Sports</div><div class="cl-name">Da One Sports</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e43551ee2a9d7c5f656f_Sidharth-Malhotra-X-Hilton.webp" alt="Hilton">
+        <div class="card-lbl"><div class="cl-tag">Hospitality</div><div class="cl-name">Hilton × Sidharth</div></div>
+      </div>
+      <!-- Set B (duplicate) -->
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e1c2bdde1d9ca5707e2c_Bhul%20Chuk%20Maaf.webp" alt="Bhul Chuk Maaf">
+        <div class="card-lbl"><div class="cl-tag">Film</div><div class="cl-name">Bhul Chuk Maaf</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e422f019a4d7534bbe77_Chhaava.webp" alt="Chhaava Campaign">
+        <div class="card-lbl"><div class="cl-tag">Perception Mgmt</div><div class="cl-name">Chhaava Launch</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e408922b3ade488c5325_Madhav-Agasti.webp" alt="Madhav Agasti">
+        <div class="card-lbl"><div class="cl-tag">Talent</div><div class="cl-name">Madhav Agasti</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e49bdeda23efea18fb60_The%20Nargis%20Dutt%20Foundation.webp" alt="Nargis Dutt Foundation">
+        <div class="card-lbl"><div class="cl-tag">Foundation</div><div class="cl-name">Nargis Dutt</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e222218dbe18855eaf72_Nocturnal.webp" alt="Nocturnal">
+        <div class="card-lbl"><div class="cl-tag">Brand</div><div class="cl-name">Nocturnal</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e246e90feb62819f9a79_Hyundai.webp" alt="Hyundai">
+        <div class="card-lbl"><div class="cl-tag">Automotive</div><div class="cl-name">Hyundai</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e1e72efd76b7ece86301_Da%20One%20Sports.webp" alt="Da One Sports">
+        <div class="card-lbl"><div class="cl-tag">Sports</div><div class="cl-name">Da One Sports</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e43551ee2a9d7c5f656f_Sidharth-Malhotra-X-Hilton.webp" alt="Hilton">
+        <div class="card-lbl"><div class="cl-tag">Hospitality</div><div class="cl-name">Hilton × Sidharth</div></div>
+      </div>
+    </div>
+
+    <!-- ═══ ROW 3 — scrolls RIGHT ═══ -->
+    <div class="row row-3">
+      <!-- Set A -->
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e23354d5ed6b2ca11ff7_Khyber%20Cement.webp" alt="Khyber Cement">
+        <div class="card-lbl"><div class="cl-tag">B2B Brand</div><div class="cl-name">Khyber Cement</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e31a307cab665da149ca_ispl.webp" alt="ISPL">
+        <div class="card-lbl"><div class="cl-tag">Sports League</div><div class="cl-name">ISPL 2024</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e3603bfc266081a71e59_munjya.webp" alt="Munjya">
+        <div class="card-lbl"><div class="cl-tag">Horror-Comedy</div><div class="cl-name">Munjya</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/686cb8abee6d9fb84f05fce8_shikhar-dhawan_thumb_img.webp" alt="Shikhar Dhawan">
+        <div class="card-lbl"><div class="cl-tag">360° Brand</div><div class="cl-name">Shikhar Dhawan</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e1ae82f7e4f11512db3d_Stree%202.webp" alt="Stree 2">
+        <div class="card-lbl"><div class="cl-tag">Box Office</div><div class="cl-name">Stree 2</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e422f019a4d7534bbe77_Chhaava.webp" alt="Chhaava">
+        <div class="card-lbl"><div class="cl-tag">Epic · 2025</div><div class="cl-name">Chhaava</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e246e90feb62819f9a79_Hyundai.webp" alt="Hyundai">
+        <div class="card-lbl"><div class="cl-tag">Automotive</div><div class="cl-name">Hyundai India</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e1c2bdde1d9ca5707e2c_Bhul%20Chuk%20Maaf.webp" alt="Bhul Chuk Maaf">
+        <div class="card-lbl"><div class="cl-tag">Digital Rollout</div><div class="cl-name">Bhul Chuk Maaf</div></div>
+      </div>
+      <!-- Set B (duplicate) -->
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e23354d5ed6b2ca11ff7_Khyber%20Cement.webp" alt="Khyber Cement">
+        <div class="card-lbl"><div class="cl-tag">B2B Brand</div><div class="cl-name">Khyber Cement</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e31a307cab665da149ca_ispl.webp" alt="ISPL">
+        <div class="card-lbl"><div class="cl-tag">Sports League</div><div class="cl-name">ISPL 2024</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e3603bfc266081a71e59_munjya.webp" alt="Munjya">
+        <div class="card-lbl"><div class="cl-tag">Horror-Comedy</div><div class="cl-name">Munjya</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/686cb8abee6d9fb84f05fce8_shikhar-dhawan_thumb_img.webp" alt="Shikhar Dhawan">
+        <div class="card-lbl"><div class="cl-tag">360° Brand</div><div class="cl-name">Shikhar Dhawan</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e1ae82f7e4f11512db3d_Stree%202.webp" alt="Stree 2">
+        <div class="card-lbl"><div class="cl-tag">Box Office</div><div class="cl-name">Stree 2</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e422f019a4d7534bbe77_Chhaava.webp" alt="Chhaava">
+        <div class="card-lbl"><div class="cl-tag">Epic · 2025</div><div class="cl-name">Chhaava</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e246e90feb62819f9a79_Hyundai.webp" alt="Hyundai">
+        <div class="card-lbl"><div class="cl-tag">Automotive</div><div class="cl-name">Hyundai India</div></div>
+      </div>
+      <div class="card">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e1c2bdde1d9ca5707e2c_Bhul%20Chuk%20Maaf.webp" alt="Bhul Chuk Maaf">
+        <div class="card-lbl"><div class="cl-tag">Digital Rollout</div><div class="cl-name">Bhul Chuk Maaf</div></div>
+      </div>
+    </div>
+
+  </div><!-- /carousel-stage -->
+
+  <!-- Overlay: green tint + vignette -->
+  <div class="hero-overlay"></div>
+
+  <!-- Glass CTA buttons — mid-left -->
+  <div class="hero-actions">
+    <a href="#work" class="hbtn hbtn-glass">Our Work</a>
+    <a href="#contact" class="hbtn hbtn-solid">Start a Project</a>
+  </div>
+
+  <!-- Bottom-left -->
+  <div class="hero-bl">
+    <div class="scroll-circle">↓</div>
+    <div class="hero-eyebrow">Mumbai · Ad Agency · Est. 2010</div>
+    <p class="hero-desc">Bold campaigns crafted with creative<br>intelligence — where culture meets impact</p>
+  </div>
+
+  <!-- Bottom-right headline -->
+  <div class="hero-br">
+    <h1><span>We Shape</span><span>Perception.</span></h1>
+  </div>
+
+</section>
+
+<!-- ═══════════ AI SEARCH ═══════════ -->
+<div class="search-wrap" id="searchWrap">
+  <!-- Blobs for liquid glass feel -->
+  <div class="search-bg-blobs">
+    <div class="blob-1"></div>
+    <div class="blob-2"></div>
+  </div>
+  
+  <div class="search-inner">
+    <div class="s-header">
+      <div class="siri-blob"></div>
+      <div class="s-bar-container">
+        <input class="s-inp" id="sInp" type="text" placeholder="Ask Everymedia AI about our work, services..." onkeydown="if(event.key==='Enter')go()">
+      </div>
+      <button class="s-btn" id="sBtn" onclick="go()">→</button>
+      <button class="s-close" id="sClose" onclick="clearChat()" title="Close chat">✕</button>
+    </div>
+
+    <!-- AI Conversational Box -->
+    <div class="ai-box" id="aiBox">
+      <div class="ai-divider"></div>
+      <div class="ai-scroll-area" id="aiScroll">
+        <div id="chatHistory">
+          <!-- Conversation Starters -->
+          <div id="conversationStarters" style="padding: 10px 0 20px;">
+            <div class="user-query" style="margin-bottom:12px; font-size:11px; opacity:0.6;">Suggested Queries</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <span class="chip" onclick="ask('What services do you offer?')" style="font-family:var(--sans); font-size:11px; padding:8px 16px; background:rgba(0,0,0,0.04); border-radius:100px; cursor:pointer; border:1px solid rgba(0,0,0,0.05); transition:0.2s;">Services</span>
+              <span class="chip" onclick="ask('Tell me about your film campaigns')" style="font-family:var(--sans); font-size:11px; padding:8px 16px; background:rgba(0,0,0,0.04); border-radius:100px; cursor:pointer; border:1px solid rgba(0,0,0,0.05); transition:0.2s;">Film Work</span>
+              <span class="chip" onclick="ask('How can I contact the agency?')" style="font-family:var(--sans); font-size:11px; padding:8px 16px; background:rgba(0,0,0,0.04); border-radius:100px; cursor:pointer; border:1px solid rgba(0,0,0,0.05); transition:0.2s;">Contact Us</span>
+              <span class="chip" onclick="ask('What is your creative process?')" style="font-family:var(--sans); font-size:11px; padding:8px 16px; background:rgba(0,0,0,0.04); border-radius:100px; cursor:pointer; border:1px solid rgba(0,0,0,0.05); transition:0.2s;">Our Process</span>
+            </div>
+          </div>
+          <!-- Chat bubbles will appear here -->
+        </div>
+        <div class="ai-typing-indicator" id="aiTyping" style="display:none;">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ STATS ═══════════ -->
+<div class="stats" data-surface="light">
+  <div class="s-track">
+    <div class="si">15+ Years of Excellence<span class="sep"></span></div>
+    <div class="si">450+ Projects Completed<span class="sep"></span></div>
+    <div class="si">60+ Awards Won<span class="sep"></span></div>
+    <div class="si">Bollywood &amp; Beyond<span class="sep"></span></div>
+    <div class="si">Mumbai's Boldest Agency<span class="sep"></span></div>
+    <div class="si">15+ Years of Excellence<span class="sep"></span></div>
+    <div class="si">450+ Projects Completed<span class="sep"></span></div>
+    <div class="si">60+ Awards Won<span class="sep"></span></div>
+    <div class="si">Bollywood &amp; Beyond<span class="sep"></span></div>
+    <div class="si">Mumbai's Boldest Agency<span class="sep"></span></div>
+  </div>
+</div>
+
+<!-- ═══════════ SERVICES ═══════════ -->
+<section class="svc-sec fiu" id="services" data-surface="light">
+  <div class="sec-hd">
+    <div><div class="sec-eye">What We Do</div><h2 class="sec-title">Our<br><em>Services</em></h2></div>
+  </div>
+  <div class="svc-grid">
+    <div class="svc-card fiu">
+      <div class="svc-n">01</div>
+      <div class="svc-name">Digital Media</div>
+      <ul class="svc-list"><li>Ads</li><li>SEO</li><li>Growth</li><li>Data</li></ul>
+      <div class="svc-arr">↗</div>
+    </div>
+    <div class="svc-card fiu">
+      <div class="svc-n">02</div>
+      <div class="svc-name">Creative Strategy</div>
+      <ul class="svc-list"><li>Vision</li><li>Execution</li><li>Audience</li><li>Branding</li></ul>
+      <div class="svc-arr">↗</div>
+    </div>
+    <div class="svc-card fiu">
+      <div class="svc-n">03</div>
+      <div class="svc-name">Data Analysis</div>
+      <ul class="svc-list"><li>Behavior</li><li>Trends</li><li>Predictive</li><li>Dashboards</li></ul>
+      <div class="svc-arr">↗</div>
+    </div>
+    <div class="svc-card fiu">
+      <div class="svc-n">04</div>
+      <div class="svc-name">AI Tech Services</div>
+      <ul class="svc-list"><li>ML</li><li>Automation</li><li>Insights</li><li>Automation</li></ul>
+      <div class="svc-arr">↗</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ WORK ═══════════ -->
+<section class="work-sec fiu" id="work" data-surface="light">
+  <div class="sec-hd">
+    <div><div class="sec-eye">Our Projects</div><h2 class="sec-title">Exceptional<br><em>Projects</em></h2></div>
+    <a href="https://everymedia-technologies.webflow.io/case-studies" class="va">Explore All →</a>
+  </div>
+  <div class="proj-grid">
+    <div class="pj">
+      <div class="pj-bg" style="background-image:url('https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e422f019a4d7534bbe77_Chhaava.webp');"></div>
+      <div class="pj-ov"></div><span class="pj-arr">↗</span>
+      <div class="pj-cnt"><div class="pj-tag">Film Campaign · 2025</div><div class="pj-name">Chhaava</div><div class="pj-desc">Created national chatter with a multi-phase launch campaign that drove India's biggest box-office opening — social, OOH, influencer, and performance in sync.</div></div>
+    </div>
+    <div>
+      <div class="pj" style="margin-bottom:2px;">
+        <div class="pj-bg" style="background-image:url('https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e43551ee2a9d7c5f656f_Sidharth-Malhotra-X-Hilton.webp');"></div>
+        <div class="pj-ov"></div><span class="pj-arr">↗</span>
+        <div class="pj-cnt"><div class="pj-tag">Brand Partnership</div><div class="pj-name">Sidharth × Hilton</div><div class="pj-desc">Story-driven brand perception reshaping across digital and OOH.</div></div>
+      </div>
+      <div class="pj">
+        <div class="pj-bg" style="background-image:url('https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e3603bfc266081a71e59_munjya.webp');"></div>
+        <div class="pj-ov"></div><span class="pj-arr">↗</span>
+        <div class="pj-cnt"><div class="pj-tag">Film Campaign</div><div class="pj-name">Munjya</div><div class="pj-desc">Strategically rolled out performance-led visibility.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="mini-row">
+    <div class="mn pj"><div class="pj-bg" style="background-image:url('https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e31a307cab665da149ca_ispl.webp');"></div><div class="pj-ov"></div><div class="pj-cnt"><div class="pj-tag">Sports · League</div><div class="pj-name">ISPL</div><div class="pj-desc">Integrated digital outreach</div></div></div>
+    <div class="mn pj"><div class="pj-bg" style="background-image:url('https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/686cb8abee6d9fb84f05fce8_shikhar-dhawan_thumb_img.webp');"></div><div class="pj-ov"></div><div class="pj-cnt"><div class="pj-tag">Celebrity · Cricket</div><div class="pj-name">Shikhar Dhawan</div><div class="pj-desc">360° brand awareness</div></div></div>
+    <div class="mn pj"><div class="pj-bg" style="background-image:url('https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e23354d5ed6b2ca11ff7_Khyber%20Cement.webp');"></div><div class="pj-ov"></div><div class="pj-cnt"><div class="pj-tag">Brand Relaunch</div><div class="pj-name">Khyber Cement</div><div class="pj-desc">Pan-India launch</div></div></div>
+    <div class="mn" style="background:var(--stone);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+      <div style="text-align:center;"><div style="font-family:var(--serif);font-size:48px;font-style:italic;color:var(--ink);line-height:1;">450+</div><div style="font-family:var(--sans);font-size:8px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:6px;">Total Projects</div><a href="#" style="display:inline-block;margin-top:13px;font-family:var(--sans);font-size:9px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:2px;">View All →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ BRAND VIDEO ═══════════ -->
+<section class="video-sec fiu" id="video" data-surface="dark">
+  <div class="video-inner">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;">
+      <div><div class="video-eye">Brand Stories</div><h2 class="video-title">Our Work<br><span style="font-family:var(--sans);font-weight:200;font-style:normal;font-size:.86em;letter-spacing:-1px;color:rgba(255,255,255,.6);">In Motion</span></h2></div>
+      <p style="font-family:var(--sans);font-size:13px;font-weight:300;color:rgba(255,255,255,.5);line-height:1.8;max-width:300px;align-self:flex-end;">Watch how we bring ideas to life through film and digital storytelling.</p>
+    </div>
+    <div class="video-player">
+      <div class="vp-placeholder" id="vpp" onclick="playVid()">
+        <div class="play-btn"><div class="play-icon"></div></div>
+        <div class="vp-label">Everymedia — Showreel 2025</div>
+        <div class="vp-sub">Play Agency Reel</div>
+      </div>
+      <iframe id="vframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="display:none;position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
+    </div>
+    <div class="video-thumbs">
+      <div class="vthumb" onclick="playThumb('https://www.youtube.com/embed/jxbVYMDU0Z0?autoplay=1')">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e422f019a4d7534bbe77_Chhaava.webp" alt="Chhaava">
+        <div class="vthumb-play"><div class="vthumb-pb"><div class="vthumb-pi"></div></div></div>
+        <div class="vthumb-lbl"><div class="vthumb-tag">Film · 2025</div><div class="vthumb-name">Chhaava Campaign Reel</div></div>
+      </div>
+      <div class="vthumb" onclick="playThumb('https://www.youtube.com/embed/k6d-v1V0C5s?autoplay=1')">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e3603bfc266081a71e59_munjya.webp" alt="Munjya">
+        <div class="vthumb-play"><div class="vthumb-pb"><div class="vthumb-pi"></div></div></div>
+        <div class="vthumb-lbl"><div class="vthumb-tag">Film Campaign</div><div class="vthumb-name">Munjya Digital Strategy</div></div>
+      </div>
+      <div class="vthumb" onclick="playThumb('https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1')">
+        <img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6874e31a307cab665da149ca_ispl.webp" alt="ISPL">
+        <div class="vthumb-play"><div class="vthumb-pb"><div class="vthumb-pi"></div></div></div>
+        <div class="vthumb-lbl"><div class="vthumb-tag">Sports League</div><div class="vthumb-name">ISPL Integrated Campaign</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ MARQUEE ═══════════ -->
+<div class="mq fiu" data-surface="light">
+  <div class="mq-track">
+    <span class="mq-it">Chhaava</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Munjya</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">ISPL</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Shikhar Dhawan</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Sidharth × Hilton</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Khyber Cement</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Stree 2</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Hyundai</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Chhaava</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Munjya</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">ISPL</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Shikhar Dhawan</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Sidharth × Hilton</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Khyber Cement</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Stree 2</span><span class="mq-it" style="opacity:.35;">·</span>
+    <span class="mq-it">Hyundai</span><span class="mq-it" style="opacity:.35;">·</span>
+  </div>
+</div>
+
+<!-- ═══════════ CLIENTS ═══════════ -->
+<section class="clients-sec fiu" data-surface="light">
+  <div class="sec-eye">Our Clients</div>
+  <h2 class="sec-title">Our Success<br><em>Stories</em></h2>
+  <div class="clients-wrap">
+    <div class="clients-track">
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b271030b74b509f71ba9_yas%20island.webp" alt="Yas Island"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b181a364518be7faae63_Veue%20clicquot.webp" alt="Veuve Clicquot"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b119283e9fd703874c34_Trident%20Grand%20riverside.webp" alt="Trident"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b071b84a4777644e9ec7_The%20global%20gift%20gala.webp" alt="Global Gift Gala"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878a7f8db827866644332f3_Morrisons.webp" alt="Morrisons"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878a7db7c42c4d326675dba_Marks%20and%20Spencer.webp" alt="M&S"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878a6f116328421b4fa2e60_Kotak.webp" alt="Kotak"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878a0f663b6415725da49dd_Etihad.webp" alt="Etihad"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/68789f4a4d56919c43b67a41_British%20Gas.webp" alt="British Gas"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/68789e9c24bd716af9ce3a4f_BNP%20Paribas.webp" alt="BNP Paribas"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b36103502ddeaf18167f_BT.webp" alt="BT"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b40832e31c828bc2586a_DXB.webp" alt="DXB"></div>
+      <!-- duplicate -->
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b271030b74b509f71ba9_yas%20island.webp" alt="Yas Island"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b181a364518be7faae63_Veue%20clicquot.webp" alt="Veuve Clicquot"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b119283e9fd703874c34_Trident%20Grand%20riverside.webp" alt="Trident"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b071b84a4777644e9ec7_The%20global%20gift%20gala.webp" alt="Global Gift Gala"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878a7f8db827866644332f3_Morrisons.webp" alt="Morrisons"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878a7db7c42c4d326675dba_Marks%20and%20Spencer.webp" alt="M&S"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878a6f116328421b4fa2e60_Kotak.webp" alt="Kotak"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878a0f663b6415725da49dd_Etihad.webp" alt="Etihad"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/68789f4a4d56919c43b67a41_British%20Gas.webp" alt="British Gas"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/68789e9c24bd716af9ce3a4f_BNP%20Paribas.webp" alt="BNP Paribas"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b36103502ddeaf18167f_BT.webp" alt="BT"></div>
+      <div class="cl-logo"><img src="https://cdn.prod.website-files.com/685a9c66dac99c9b9317f254/6878b40832e31c828bc2586a_DXB.webp" alt="DXB"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<section class="about-sec fiu" id="about" data-surface="light">
+  <div class="av">
+    <img src="modern_creative_agency_workspace_1775311679133.png" alt="Everymedia Creative Workspace">
+  </div>
+  <div>
+    <div class="sec-eye">About Us</div>
+    <h2 class="sec-title">More Than<br><em>A Campaign</em></h2>
+    <p class="a-body">We don't just build campaigns — we shape perception. As a digital consultancy, we craft bold and meaningful experiences that help brands find their voice, connect deeply, and lead with purpose.<br><br>At the heart of everything we do is the powerful blend of creativity and innovation. We transform ideas into impactful solutions by pushing boundaries and embracing new technologies.</p>
+    <a href="#" class="btn-o">Learn Our Story →</a>
+    <div class="mini-stats">
+      <div><div class="ms-n">450<span>+</span></div><div class="ms-l">Projects</div></div>
+      <div><div class="ms-n">60<span>+</span></div><div class="ms-l">Awards</div></div>
+      <div><div class="ms-n">15<span>+</span></div><div class="ms-l">Years</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ PROCESS ═══════════ -->
+<section class="proc-sec fiu" data-surface="light">
+  <div class="sec-hd"><div><div class="sec-eye">How We Work</div><h2 class="sec-title">Creative<br><em>Process</em></h2></div></div>
+  <div class="proc-steps">
+    <div class="proc"><div class="proc-num">01</div><div class="proc-name">Define</div><div class="proc-desc">We dig deep through brand audits, market research, competitor analysis, and insights to uncover every opportunity. Then we build a plan that fits.</div></div>
+    <div class="proc"><div class="proc-num">02</div><div class="proc-name">Design</div><div class="proc-desc">With clear goals and smart routes mapped, we shape strategies that engage, convert, and drive measurable ROI across every touchpoint.</div></div>
+    <div class="proc"><div class="proc-num">03</div><div class="proc-name">Deploy</div><div class="proc-desc">Launch is just the beginning. We track, analyze, and refine because results matter — continuously optimising until every metric hits its target.</div></div>
+  </div>
+</section>
+
+<!-- ═══════════ CTA ═══════════ -->
+<section class="cta fiu" id="contact" data-surface="light">
+  <h2 class="cta-t"><span>Let's Shape</span><span>Perception</span><span>Together</span></h2>
+  <p class="cta-sub">Ready to build a campaign that leaves a lasting mark? Let's talk about what's possible for your brand.</p>
+  <a href="https://everymedia-technologies.webflow.io/contact" class="btn-s">Start a Project →</a>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer data-surface="dark">
+  <div class="ft-top">
+    <div class="ft-left">
+      <h3 class="ft-title">We Shape Perception.</h3>
+      <a href="mailto:hello@everymedia.in" class="ft-contact">hello@everymedia.in</a>
+    </div>
+    <div class="ft-links">
+      <div>
+        <div class="fc-t">Company</div>
+        <ul class="fc-l"><li><a href="#work">Work</a></li><li><a href="#about">About</a></li><li><a href="#services">Services</a></li></ul>
+      </div>
+      <div>
+        <div class="fc-t">Headquarters</div>
+        <ul class="fc-l"><li><a href="#">Mumbai, India</a></li><li><a href="#">Global Reach</a></li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="fb">
+    <div>
+      <div class="fb-brand">
+        <span class="txt-logo">everymedia</span>
+      </div>
+      <div class="fb-c">© 2025 Everymedia Tech.</div>
+    </div>
+    <div class="fb-s"><a href="#">Instagram</a><a href="#">LinkedIn</a><a href="#">Twitter</a></div>
+  </div>
+</footer>
+
+<script>
+window.addEventListener('load', () => {
+  /* ── PRELOADER SEQUENCE ── */
+  setTimeout(() => {
+    document.body.classList.add('step2');
+    document.getElementById('searchWrap').classList.add('booting');
+    setTimeout(() => {
+      document.body.classList.remove('preloading', 'step2');
+      const pl = document.getElementById('preloader');
+      pl.style.opacity = '0';
+      const nav = document.getElementById('mainNav');
+      nav.style.opacity = '1';
+      nav.style.transform = 'translate(-50%, 0)';
+      setTimeout(() => pl.style.display = 'none', 700);
+      setTimeout(() => document.getElementById('searchWrap').classList.remove('booting'), 1200);
+    }, 1500);
+  }, 1600);
+});
+
+/* ── CURSOR ── */
+const cDot=document.getElementById('cDot'),cRing=document.getElementById('cRing');
+let mx=window.innerWidth/2, my=window.innerHeight/2, rx=0, ry=0;
+let px=0, py=0;
+if(window.matchMedia('(pointer:fine)').matches){
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cDot.style.left=mx+'px';cDot.style.top=my+'px';});
+  (function loop(){
+    rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cRing.style.left=rx+'px';cRing.style.top=ry+'px';
+    px+=((mx/window.innerWidth -0.5)*2-px)*0.05;
+    py+=((my/window.innerHeight-0.5)*2-py)*0.05;
+    const hText=document.querySelector('.hero-br');
+    if(hText) hText.style.transform=`translate(${px*-25}px,${py*-25}px)`;
+    const hLeft=document.querySelector('.hero-actions');
+    if(hLeft) hLeft.style.transform=`translateY(-50%) translate(${px*15}px,${py*15}px)`;
+    const stage=document.querySelector('.carousel-stage');
+    if(stage){
+      const scr=window.scrollY;
+      stage.style.transform=`translate(calc(-50% + ${px*30}px),calc(-50% - ${scr*0.3}px + ${py*30}px)) rotate(-12deg)`;
+    }
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ── EDGE LIGHTING on glass elements (iOS-style) ── */
+document.querySelectorAll('.glass-light').forEach(el => {
+  el.addEventListener('mousemove', e => {
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width  * 100).toFixed(1) + '%';
+    const y = ((e.clientY - r.top ) / r.height * 100).toFixed(1) + '%';
+    el.style.setProperty('--mx', x);
+    el.style.setProperty('--my', y);
+    el.style.setProperty('--light-opacity', '1');
+  });
+  el.addEventListener('mouseleave', () => {
+    el.style.setProperty('--light-opacity', '0');
+  });
+});
+
+/* ── WAVE CANVAS ── */
+(function(){
+  const canvas = document.getElementById('waveCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, t=0;
+  function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  // Mouse influence
+  let wmx=W/2, wmy=H/2;
+  document.addEventListener('mousemove', e=>{ wmx=e.clientX; wmy=e.clientY; });
+
+  const waves = [
+    { amp:18, freq:0.0028, speed:0.012, yRatio:0.48, color:'rgba(80,120,200,0.045)' },
+    { amp:14, freq:0.0035, speed:0.018, yRatio:0.52, color:'rgba(80,180,160,0.04)'  },
+    { amp:10, freq:0.0045, speed:0.009, yRatio:0.50, color:'rgba(200,120,80,0.03)'  },
+    { amp:22, freq:0.002,  speed:0.006, yRatio:0.55, color:'rgba(140,80,200,0.03)'  },
+  ];
+
+  function drawWave(w){
+    const baseY = H * w.yRatio;
+    const mx_influence = (wmx / W - 0.5) * 18;
+    const my_influence = (wmy / H - 0.5) * 10;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for(let x=0;x<=W;x+=3){
+      const y = baseY
+        + Math.sin(x * w.freq + t * w.speed) * (w.amp + my_influence)
+        + Math.sin(x * w.freq * 1.7 + t * w.speed * 0.8 + mx_influence * 0.1) * (w.amp * 0.4);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H); ctx.closePath();
+    ctx.fillStyle = w.color;
+    ctx.fill();
+  }
+
+  function animateWaves(){
+    ctx.clearRect(0,0,W,H);
+    t++;
+    // Only draw waves on light sections (use scroll to tint)
+    const scr = window.scrollY;
+    const heroH = window.innerHeight;
+    const alpha = scr < heroH ? Math.min(scr / heroH, 1) : 1;
+    ctx.globalAlpha = alpha;
+    waves.forEach(drawWave);
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animateWaves);
+  }
+  animateWaves();
+})();
+
+/* ── SCROLL-DRIVEN SCALE REVEAL ── */
+const scaleIO = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('vis');
+  });
+},{threshold:0.08, rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.scroll-scale').forEach(el=>scaleIO.observe(el));
+
+/* ── MOBILE MENU ── */
+const mobMenu=document.getElementById('mobMenu');
+const hamburgerBtn=document.getElementById('hamburgerBtn')||document.querySelector('.hamburger');
+if(hamburgerBtn) hamburgerBtn.addEventListener('click',()=>mobMenu.classList.add('open'));
+document.getElementById('mobClose').addEventListener('click',()=>mobMenu.classList.remove('open'));
+function closeMob(){mobMenu.classList.remove('open');}
+mobMenu.addEventListener('click',e=>{if(e.target===mobMenu)closeMob();});
+document.querySelectorAll('a,button,.chip,.pj,.mn,.svc-card,.card,.hbtn,.vthumb,.cl-logo').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cRing.style.width='46px';cRing.style.height='46px';cRing.style.borderColor='rgba(28,27,24,.3)';});
+  el.addEventListener('mouseleave',()=>{cRing.style.width='32px';cRing.style.height='32px';cRing.style.borderColor='rgba(28,27,24,.26)';});
+});
+
+/* ── SCROLL: bg-e + theme ── */
+window.addEventListener('scroll',()=>{
+  const scr=window.scrollY;
+  const bgE=document.querySelector('.bg-e-svg');
+  if(bgE) bgE.style.transform=`translate(-50%,calc(-50% + ${scr*0.5}px)) rotate(${scr*0.08}deg)`;
+});
+
+/* ── ADAPTIVE NAV / AI THEME ── */
+function updateBarThemes(){
+  const nav=document.getElementById('mainNav');
+  const searchBar=document.getElementById('searchWrap');
+  if(!nav||!searchBar) return;
+  const navCY=nav.getBoundingClientRect().top+nav.getBoundingClientRect().height/2;
+  const srCY=searchBar.getBoundingClientRect().top+searchBar.getBoundingClientRect().height/2;
+  let navDark=false, searchDark=false;
+  document.querySelectorAll('[data-surface]').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(navCY>=r.top && navCY<=r.bottom && el.getAttribute('data-surface')==='dark') navDark=true;
+    if(srCY>=r.top && srCY<=r.bottom && el.getAttribute('data-surface')==='dark') searchDark=true;
+  });
+  nav.classList.toggle('nav-dark',navDark);
+  searchBar.classList.toggle('search-dark',searchDark);
+}
+window.addEventListener('scroll',updateBarThemes);
+window.addEventListener('resize',updateBarThemes);
+updateBarThemes();
+
+/* ── INTERSECTION OBSERVER (fade-up) ── */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.1});
+document.querySelectorAll('.fiu').forEach(el=>io.observe(el));
+
+/* ── VIDEO ── */
+function playVid(){
+  document.getElementById('vpp').style.display='none';
+  const f=document.getElementById('vframe');
+  f.src='https://www.youtube.com/embed/?listType=user_uploads&list=everymediatechnologies&autoplay=1';
+  f.style.display='block';
+}
+function playThumb(url){
+  document.getElementById('vpp').style.display='none';
+  const f=document.getElementById('vframe');f.src=url;f.style.display='block';
+  document.querySelector('.video-player').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ── AI ENGINE ── */
+// Knowledge base extracted from the page
+let pageData = [];
+
+function extractPageData() {
+  pageData = [];
+  // Select all sections that might have useful info
+  document.querySelectorAll('section, footer, .stats').forEach(sec => {
+    const id = sec.id || '';
+    const titleEl = sec.querySelector('.sec-title, .ft-title, h1, h2');
+    const title = titleEl ? titleEl.innerText : (sec.className || 'Agency Info');
+    const content = sec.innerText.replace(/\s+/g, ' ').trim();
+    
+    // Find a relevant image if possible
+    const imgEl = sec.querySelector('img');
+    const img = imgEl ? imgEl.src : '';
+    
+    pageData.push({ id, title: title.split('\n')[0], content, img, element: sec });
+  });
+}
+
+// Simple search function
+function findBestMatch(query) {
+  const q = query.toLowerCase();
+  let best = null;
+  let maxScore = -1;
+
+  pageData.forEach(item => {
+    let score = 0;
+    // Boost score if title matches
+    if (item.title.toLowerCase().includes(q)) score += 50;
+    
+    // Count occurrences of query words in content
+    const words = q.split(' ');
+    words.forEach(word => {
+      if (word.length < 3) return;
+      const regex = new RegExp(word, 'gi');
+      const matches = item.content.match(regex);
+      if (matches) score += matches.length;
+    });
+
+    if (score > maxScore && score > 0) {
+      maxScore = score;
+      best = item;
+    }
+  });
+
+  return best;
+}
+
+const fallbackAns = "I'm Everymedia's AI assistant. I can help you find information about our film campaigns (like Chhaava or Stree 2), our digital services, or our 15-year history in Mumbai. Try asking 'What services do you offer?'";
+
+function scrollToSection(id) {
+  if (!id) return;
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.style.outline = '4px solid #7F00FF';
+    el.style.outlineOffset = '10px';
+    el.style.borderRadius = '20px';
+    setTimeout(() => el.style.outline = 'transparent', 3000);
+  }
+}
+
+function ask(q) {
+  document.getElementById('sInp').value = q;
+  go();
+}
+
+async function go() {
+  const inp = document.getElementById('sInp');
+  const q = inp.value.trim();
+  if (!q) return;
+
+  const wrap = document.getElementById('searchWrap');
+  const history = document.getElementById('chatHistory');
+  const typing = document.getElementById('aiTyping');
+  const scroll = document.getElementById('aiScroll');
+
+  // Show UI state
+  wrap.classList.add('has-content');
+  if(document.getElementById('conversationStarters')) document.getElementById('conversationStarters').style.display = 'none';
+  
+  // Add User bubble
+  const userDiv = document.createElement('div');
+  userDiv.className = 'chat-bubble';
+  userDiv.innerHTML = `<div class="user-query">You</div><div class="ai-response" style="font-family:var(--sans); font-style:normal; font-size:15px; opacity:0.8;">${q}</div>`;
+  history.appendChild(userDiv);
+  
+  inp.value = '';
+  typing.style.display = 'flex';
+  scroll.scrollTop = scroll.scrollHeight;
+
+  // Extract fresh data if not done
+  if (pageData.length === 0) extractPageData();
+
+  // AI Logic Simulation
+  setTimeout(() => {
+    const match = findBestMatch(q);
+    let answer = match ? `Based on our ${match.title.toLowerCase()} section: ${match.content.substring(0, 220)}...` : fallbackAns;
+    
+    // Custom responses for specific well-known queries
+    if (/hello|hi|hey/.test(q.toLowerCase())) answer = "Hello! I'm Everymedia's brain. How can I help you explore our award-winning work today?";
+    
+    typing.style.display = 'none';
+    
+    const aiDiv = document.createElement('div');
+    aiDiv.className = 'chat-bubble';
+    
+    let showcaseHTML = '';
+    if (match && match.id) {
+      showcaseHTML = `
+        <div class="ai-visual-showcase">
+          <div class="showcase-card" onclick="scrollToSection('${match.id}')">
+            ${match.img ? `<img src="${match.img}" class="showcase-img">` : '<div style="height:80px; background:var(--stone); display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:10px;">Agency Context</div>'}
+            <div class="showcase-txt">
+              <div class="showcase-title">${match.title}</div>
+              <div class="showcase-link">View This Section ↓</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    aiDiv.innerHTML = `
+      <div class="user-query">Everymedia AI</div>
+      <div class="ai-response"></div>
+      ${showcaseHTML}
+    `;
+    history.appendChild(aiDiv);
+    
+    // Typing effect
+    const responseEl = aiDiv.querySelector('.ai-response');
+    let i = 0;
+    const typingInterval = setInterval(() => {
+      if (i < answer.length) {
+        responseEl.textContent += answer[i];
+        i++;
+        scroll.scrollTop = scroll.scrollHeight;
+      } else {
+        clearInterval(typingInterval);
+      }
+    }, 12);
+
+  }, 800);
+}
+
+function clearChat() {
+  const wrap = document.getElementById('searchWrap');
+  const history = document.getElementById('chatHistory');
+  const starters = document.getElementById('conversationStarters');
+  
+  wrap.classList.remove('has-content');
+  
+  // Clear history but put starters back
+  setTimeout(() => {
+    history.innerHTML = '';
+    if(starters) {
+      starters.style.display = 'block';
+      history.appendChild(starters);
+    }
+  }, 400); // Wait for transition
+}
+</script>
+</body>
+</html>
